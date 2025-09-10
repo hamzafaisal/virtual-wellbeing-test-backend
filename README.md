@@ -420,6 +420,7 @@ EXPOSE 4000
 CMD ["node", "dist/main"]
 ```
 
+
 ### Environment-Specific Configuration
 - **Development**: Hot reload, detailed logging
 - **Testing**: In-memory SQLite database
