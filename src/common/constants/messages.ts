@@ -1,0 +1,22 @@
+export const MESSAGES = {
+	CLIENTS_FETCHED: 'Clients fetched successfully',
+	CLIENT_FETCHED: 'Client fetched successfully',
+	CLIENT_CREATED: 'Client created successfully',
+	CLIENT_UPDATED: 'Client updated successfully',
+	CLIENT_DELETED: 'Client deleted successfully',
+	APPOINTMENTS_FETCHED: 'Appointments fetched successfully',
+	APPOINTMENT_CREATED: 'Appointment created successfully',
+	SYNC_TRIGGERED: 'Synchronization triggered',
+	DASHBOARD_SUMMARY: 'Dashboard summary fetched successfully',
+	LOGIN_SUCCESS: 'Login successful',
+	PROFILE_FETCHED: 'Profile fetched successfully',
+
+	VALIDATION_ERROR: 'One or more validation errors occurred',
+	UNAUTHORIZED: 'Unauthorized',
+	NOT_FOUND: 'Resource not found',
+	EXTERNAL_API_ERROR: 'External API error',
+	CLIENT_NOT_FOUND: 'Client not found',
+	APPOINTMENT_CONFLICT: 'Appointment conflicts with an existing one',
+	DB_ERROR: 'Database error',
+	UNKNOWN_ERROR: 'An unexpected error occurred',
+} as const;

@@ -1,0 +1,467 @@
+{
+	"info": {
+		"name": "Virtual Wellness Backend",
+		"_postman_id": "virtual-wellness-backend-collection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "Collection for Virtual Wellness Backend (NestJS) with JWT Authentication. Use {{baseUrl}} to point to your environment (default http://localhost:4000/api).\n\n🔐 AUTHENTICATION WORKFLOW:\n1. First, run 'Login (Admin)' or 'Login (User)' to get a JWT token\n2. The token will be automatically saved to the 'authToken' collection variable\n3. All protected endpoints will use this token automatically\n\n👤 DEFAULT USERS:\n- Admin: admin@virtualwellness.com / admin123\n- User: user@virtualwellness.com / user123\n\n🛡️ PROTECTED ENDPOINTS:\n- All /clients/* endpoints\n- All /appointments/* endpoints  \n- /dashboard endpoint\n- /auth/profile endpoint\n\n🔓 PUBLIC ENDPOINTS:\n- /auth/login\n- /sync (GET/POST)\n- / (root)\n\n📅 APPOINTMENT STATUS VALUES:\n- confirmed (default)\n- cancelled\n- completed\n- pending"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:4000/api" },
+		{ "key": "from", "value": "2025-06-01T00:00:00Z" },
+		{ "key": "page", "value": "1" },
+		{ "key": "pageSize", "value": "10" },
+		{ "key": "q", "value": "" },
+		{ "key": "status", "value": "confirmed" },
+		{ "key": "authToken", "value": "" }
+	],
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.success && response.data.access_token) {",
+									"        pm.collectionVariables.set('authToken', response.data.access_token);",
+									"        console.log('Auth token saved:', response.data.access_token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"description": "Login with admin credentials. Token will be automatically saved to collection variable 'authToken'.",
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@virtualwellness.com\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "auth", "login" ]
+						}
+					}
+				},
+				{
+					"name": "Login (User)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.success && response.data.access_token) {",
+									"        pm.collectionVariables.set('authToken', response.data.access_token);",
+									"        console.log('Auth token saved:', response.data.access_token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"description": "Login with regular user credentials. Token will be automatically saved to collection variable 'authToken'.",
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@virtualwellness.com\",\n  \"password\": \"user123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "auth", "login" ]
+						}
+					}
+				},
+				{
+					"name": "Get Profile",
+					"request": {
+						"description": "Get the current user's profile information. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/profile",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "auth", "profile" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Dashboard",
+			"item": [
+				{
+					"name": "Dashboard Summary",
+					"request": {
+						"description": "Returns cards (totals), recent clients, and upcoming appointments for the admin dashboard. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "dashboard" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Clients",
+			"item": [
+				{
+					"name": "Create Client",
+					"request": {
+						"description": "Create a new client with name, email, phone, and optional externalId. Requires JWT authentication.",
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"555-0123\",\n  \"externalId\": \"ext_001\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/clients",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "clients" ]
+						}
+					}
+				},
+				{
+					"name": "List Clients (search + pagination)",
+					"request": {
+						"description": "Returns clients with optional search (q) and pagination (page/pageSize). Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients?q={{q}}&page={{page}}&pageSize={{pageSize}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "clients" ],
+							"query": [
+								{ "key": "q", "value": "{{q}}" },
+								{ "key": "page", "value": "{{page}}" },
+								{ "key": "pageSize", "value": "{{pageSize}}" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Client by ID",
+					"request": {
+						"description": "Get a specific client by their ID. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/1",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "clients", "1" ]
+						}
+					}
+				},
+				{
+					"name": "Update Client",
+					"request": {
+						"description": "Update a client's information by ID. Requires JWT authentication.",
+						"method": "PATCH",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Updated\",\n  \"phone\": \"555-9999\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/clients/1",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "clients", "1" ]
+						}
+					}
+				},
+				{
+					"name": "Delete Client",
+					"request": {
+						"description": "Delete a client by ID. Requires JWT authentication.",
+						"method": "DELETE",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/1",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "clients", "1" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Appointments",
+			"item": [
+				{
+					"name": "List Appointments (upcoming)",
+					"request": {
+						"description": "Returns upcoming appointments filtered from a given ISO datetime with pagination. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/appointments?from={{from}}&page={{page}}&pageSize={{pageSize}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments" ],
+							"query": [
+								{ "key": "from", "value": "{{from}}" },
+								{ "key": "page", "value": "{{page}}" },
+								{ "key": "pageSize", "value": "{{pageSize}}" }
+							]
+						}
+					}
+				},
+				{
+					"name": "List Appointments (with status filter)",
+					"request": {
+						"description": "Returns appointments filtered by status (confirmed, cancelled, completed, pending) with pagination. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/appointments?status={{status}}&page={{page}}&pageSize={{pageSize}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments" ],
+							"query": [
+								{ "key": "status", "value": "{{status}}" },
+								{ "key": "page", "value": "{{page}}" },
+								{ "key": "pageSize", "value": "{{pageSize}}" }
+							]
+						}
+					}
+				},
+				{
+					"name": "List Appointments (confirmed only)",
+					"request": {
+						"description": "Returns only confirmed appointments. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/appointments?status=confirmed&page={{page}}&pageSize={{pageSize}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments" ],
+							"query": [
+								{ "key": "status", "value": "confirmed" },
+								{ "key": "page", "value": "{{page}}" },
+								{ "key": "pageSize", "value": "{{pageSize}}" }
+							]
+						}
+					}
+				},
+				{
+					"name": "List Appointments (cancelled only)",
+					"request": {
+						"description": "Returns only cancelled appointments. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/appointments?status=cancelled&page={{page}}&pageSize={{pageSize}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments" ],
+							"query": [
+								{ "key": "status", "value": "cancelled" },
+								{ "key": "page", "value": "{{page}}" },
+								{ "key": "pageSize", "value": "{{pageSize}}" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Appointment by ID",
+					"request": {
+						"description": "Get a specific appointment by its ID. Requires JWT authentication.",
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/appointments/1",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments", "1" ]
+						}
+					}
+				},
+				{
+					"name": "Create Appointment",
+					"request": {
+						"description": "Create a new appointment using a client external id and ISO datetime. Status defaults to 'confirmed'. Requires JWT authentication.",
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientExternalId\": \"1\",\n  \"scheduledAt\": \"2025-07-15T09:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/appointments",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments" ]
+						}
+					}
+				},
+				{
+					"name": "Update Appointment",
+					"request": {
+						"description": "Update an appointment's scheduled time and/or status. Requires JWT authentication.",
+						"method": "PATCH",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"scheduledAt\": \"2025-07-20T10:00:00Z\",\n  \"status\": \"confirmed\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/appointments/1",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments", "1" ]
+						}
+					}
+				},
+				{
+					"name": "Cancel Appointment",
+					"request": {
+						"description": "Cancel an appointment by setting its status to 'cancelled'. Requires JWT authentication.",
+						"method": "PATCH",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/appointments/1/cancel",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments", "1", "cancel" ]
+						}
+					}
+				},
+				{
+					"name": "Mark Appointment as Completed",
+					"request": {
+						"description": "Mark an appointment as completed by updating its status. Requires JWT authentication.",
+						"method": "PATCH",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{authToken}}" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"completed\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/appointments/1",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "appointments", "1" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Sync",
+			"item": [
+				{
+					"name": "Trigger Sync (GET)",
+					"request": {
+						"description": "Trigger manual data synchronization from mock server. Returns detailed sync results.",
+						"method": "GET",
+						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"url": {
+							"raw": "{{baseUrl}}/sync",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "sync" ]
+						}
+					}
+				},
+				{
+					"name": "Trigger Sync (POST)",
+					"request": {
+						"description": "Trigger manual data synchronization from mock server. Returns detailed sync results.",
+						"method": "POST",
+						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"url": {
+							"raw": "{{baseUrl}}/sync",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "sync" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Root",
+			"item": [
+				{
+					"name": "Hello",
+					"request": {
+						"description": "Root endpoint to test API connectivity.",
+						"method": "GET",
+						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"url": {
+							"raw": "{{baseUrl}}",
+							"host": [ "{{baseUrl}}" ]
+						}
+					}
+				}
+			]
+		}
+	]
+}
